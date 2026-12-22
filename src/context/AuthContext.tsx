@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/types";
 import type { LoginInput, RegisterInput } from "@/lib/validation";
@@ -67,6 +68,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
+  const hydrated = useHydrated();
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
+
+  // The server never knows who is logged in, so it renders "still loading".
+  // Parts of the page inside <Suspense> (like the Navbar) hydrate a moment later, and by
+  // then /auth/me may already have answered. If they used the real user right away,
+  // their first render would not match the server HTML: a hydration error. So while a
+  // component hydrates it sees "still loading", like the server did, and the real value
+  // one render later.
+  if (!hydrated) return { ...ctx, user: null, loading: true };
   return ctx;
 }
