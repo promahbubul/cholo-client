@@ -20,7 +20,10 @@ const ROLE_OPTIONS = [
 
 export function RegisterForm() {
   const router = useRouter();
-  const redirectTo = safeRedirect(useSearchParams().get("redirect"));
+  const searchParams = useSearchParams();
+  const redirectTo = safeRedirect(searchParams.get("redirect"));
+  // /register?role=owner (from "List your vehicle" links) starts with "I want to earn" chosen
+  const initialRole = searchParams.get("role") === "owner" ? "owner" : "customer";
   const { user, register, loginWithGoogle } = useAuth();
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -79,7 +82,7 @@ export function RegisterForm() {
                   type="radio"
                   name="role"
                   value={opt.value}
-                  defaultChecked={opt.value === "customer"}
+                  defaultChecked={opt.value === initialRole}
                   className="sr-only"
                 />
                 <span className="font-medium">{opt.title}</span>
