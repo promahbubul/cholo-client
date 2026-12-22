@@ -1,5 +1,6 @@
 import { FeaturedVehicles } from "@/components/home/FeaturedVehicles";
 import { Hero } from "@/components/home/Hero";
+import { HowItWorks } from "@/components/home/HowItWorks";
 
 // The home page is a stack of sections; each lives in components/home/
 export default function Home() {
@@ -7,6 +8,7 @@ export default function Home() {
     <main className="flex flex-col">
       <Hero />
       <FeaturedVehicles />
+      <HowItWorks />
     </main>
   );
 }
