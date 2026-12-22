@@ -9,7 +9,7 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-gray-100">
+      <div className="aspect-16/10 overflow-hidden rounded-2xl bg-gray-100">
         <VehicleImage key={active} src={images[active]} alt={alt} className="size-full object-cover" />
       </div>
       {images.length > 1 && (

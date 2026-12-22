@@ -22,10 +22,13 @@ type Options = {
 // forwards it to Express. The browser sends the httpOnly cookie automatically:
 // our JavaScript never sees or stores the token.
 export async function api<T>(path: string, { method = "GET", body }: Options = {}) {
+  // A file upload (FormData) is sent as-is: the browser sets the multipart Content-Type
+  // with the right boundary itself. Everything else is sent as JSON.
+  const isForm = body instanceof FormData;
   const res = await fetch(`/api${path}`, {
     method,
-    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    headers: body !== undefined && !isForm ? { "Content-Type": "application/json" } : undefined,
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   let json: ApiResponse<T> & { errors?: Record<string, string[]> };
