@@ -45,9 +45,30 @@ export const profileSchema = z.object({
   photo: z.union([z.url("Photo must be a valid URL"), z.literal("")]),
 });
 
+// Same rules as createContactSchema on the server (POST /api/contact)
+export const CONTACT_SUBJECTS = [
+  { value: "booking", label: "A booking" },
+  { value: "payment", label: "A payment or refund" },
+  { value: "owner", label: "Listing my vehicle" },
+  { value: "other", label: "Something else" },
+] as const;
+export const CONTACT_MESSAGE_MAX = 2000;
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(50, "Name must be 50 characters or less"),
+  email: z.email("Enter a valid email").trim().toLowerCase(),
+  subject: z.enum(["booking", "payment", "owner", "other"], "Choose a topic"),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Message must be at least 10 characters")
+    .max(CONTACT_MESSAGE_MAX, `Message must be ${CONTACT_MESSAGE_MAX} characters or less`),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;
+export type ContactInput = z.infer<typeof contactSchema>;
 export type FieldErrors = Record<string, string[] | undefined>;
 
 // Turn a Zod error into { email: ["Enter a valid email"], ... } for the form
