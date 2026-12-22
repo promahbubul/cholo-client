@@ -1,19 +1,12 @@
-"use client";
+import { DashboardRedirect } from "@/components/dashboard/DashboardRedirect";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { dashboardPath } from "@/lib/routes";
-import { PageLoader } from "@/components/ui/Spinner";
+// Not checked for instant navigation: <RequireAuth> in the dashboard layout shows a loader until the
+// browser knows who is logged in, so this part is never in the server-rendered HTML.
+// That is on purpose (private pages need the user first), so we tell Next.js not to
+// expect an instant UI here. https://nextjs.org/docs/messages/instant-unrendered-segment
+export const instant = false;
 
 // /dashboard on its own: send each user to their role's dashboard
 export default function DashboardIndex() {
-  const { user } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (user) router.replace(dashboardPath(user.role));
-  }, [user, router]);
-
-  return <PageLoader />;
+  return <DashboardRedirect />;
 }
