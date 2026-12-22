@@ -31,9 +31,9 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 }
 
 // Grey boxes in the shape of cards, shown while the list loads
-export function VehicleGridSkeleton({ count = 6 }: { count?: number }) {
+export function VehicleGridSkeleton({ count = 6, gridClass = "sm:grid-cols-2 lg:grid-cols-3" }: { count?: number; gridClass?: string }) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading vehicles">
+    <div className={`grid gap-5 ${gridClass}`} aria-busy="true" aria-label="Loading vehicles">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-200 bg-white">
           <div className="aspect-4/3 bg-gray-200" />
