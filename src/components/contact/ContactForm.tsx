@@ -107,7 +107,7 @@ export function ContactForm() {
         </p>
       )}
 
-      <Button type="submit" loading={send.isPending} className="self-start rounded-full px-6">
+      <Button type="submit" loading={send.isPending} className="self-start px-6">
         Send message
       </Button>
     </form>

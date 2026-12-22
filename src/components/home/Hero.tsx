@@ -4,7 +4,7 @@ import { HeroSearch } from "./HeroSearch";
 const HERO_CAR =
   "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Honda_Civic_%282021%29_sedan_Sport_DSC_7054.jpg/960px-Honda_Civic_%282021%29_sedan_Sport_DSC_7054.jpg";
 const HERO_BIKE =
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Royal_Enfield_Classic_350_-_Gran_Via_-_Madrid_01.jpg/960px-Royal_Enfield_Classic_350_-_Gran_Via_-_Madrid_01.jpg";
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/CBR150R_from_Penang_Malaysia.JPG/960px-CBR150R_from_Penang_Malaysia.JPG";
 
 const PROMISES = ["Pay with bKash, Nagad or card", "Dates locked once you pay", "No hidden fees"];
 
