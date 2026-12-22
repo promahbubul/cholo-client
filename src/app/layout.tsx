@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Geist, Geist_Mono, Hind_Siliguri } from "next/font
 import { Providers } from "@/components/Providers";
 import { Suspense } from "react";
 import { Navbar, NavbarFallback } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Navbar />
           </Suspense>
           <div className="flex flex-1 flex-col">{children}</div>
+          <Footer />
         </Providers>
       </body>
     </html>
