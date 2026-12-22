@@ -10,7 +10,7 @@ import { VehicleImage } from "@/components/vehicles/VehicleImage";
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 
 // Upload photos (or paste a link). The value is just a list of image URLs:
-// the form saves URLs, the files themselves live on ImgBB.
+// the form saves URLs, the files themselves live on Cloudinary.
 export function ImageUploader({ value, onChange, error }: { value: string[]; onChange: (urls: string[]) => void; error?: string[] }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0); // how many files are on their way
