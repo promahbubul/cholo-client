@@ -10,6 +10,32 @@ export type User = {
   role: Role;
 };
 
+export type VehicleType = "car" | "bike";
+export type Transmission = "manual" | "automatic";
+export type FuelType = "petrol" | "diesel" | "octane" | "cng" | "electric" | "hybrid";
+
+export type Vehicle = {
+  _id: string;
+  owner: { _id: string; name: string; photo: string } | string; // populated on public pages
+  title: string;
+  type: VehicleType;
+  brand: string;
+  model: string;
+  year: number;
+  pricePerDay: number;
+  location: string;
+  seats: number;
+  transmission: Transmission;
+  fuelType: FuelType;
+  images: string[];
+  description: string;
+  isAvailable: boolean;
+  createdAt: string;
+};
+
+// Days a vehicle is taken, as "YYYY-MM-DD" (both days included)
+export type DateRange = { startDate: string; endDate: string };
+
 export type PageMeta = {
   page: number;
   limit: number;

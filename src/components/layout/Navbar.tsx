@@ -6,6 +6,19 @@ import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { dashboardPath } from "@/lib/routes";
 
+// Shown in place of the Navbar until the URL is known (see layout.tsx)
+export function NavbarFallback() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center px-4">
+        <Link href="/" className="text-xl font-bold text-emerald-700">
+          Cholo
+        </Link>
+      </nav>
+    </header>
+  );
+}
+
 export function Navbar() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
