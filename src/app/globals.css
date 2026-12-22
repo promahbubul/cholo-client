@@ -1,10 +1,46 @@
 @import "tailwindcss";
 
+/* Cholo's design tokens. Each line here becomes Tailwind classes:
+   --color-ink → bg-ink, text-ink, border-ink ...   --font-display → font-display */
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage); /* headings: a grotesque with character */
+  --font-bangla: var(--font-hind-siliguri); /* the "চলো" in the logo and hero */
+}
+
+@theme {
+  --color-ink: #0c1411; /* near-black with a green tint: hero, footer, dark panels */
+  --color-ink-soft: #17231e;
+  --color-paper: #f6f5f0; /* warm off-white page background */
+  --color-road: #f4b73e; /* road-marking yellow, the accent */
 }
 
 body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* The brand motif: a dashed yellow road marking, used as a divider and connector */
+.road-line {
+  background-image: repeating-linear-gradient(90deg, var(--color-road) 0 18px, transparent 18px 32px);
+  height: 3px;
+}
+.road-line-vertical {
+  background-image: repeating-linear-gradient(180deg, var(--color-road) 0 18px, transparent 18px 32px);
+  width: 3px;
+}
+
+/* A faint dot grid for dark sections */
+.dot-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Page and section headings use the display font everywhere, dashboards included */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    letter-spacing: -0.02em;
+  }
 }

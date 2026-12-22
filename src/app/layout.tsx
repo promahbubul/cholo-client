@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Hind_Siliguri } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { Suspense } from "react";
 import { Navbar, NavbarFallback } from "@/components/layout/Navbar";
@@ -15,6 +15,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Headings
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
+
+// Bangla text ("চলো"). Only the weights we use, to keep the download small.
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  subsets: ["bengali"],
+  weight: ["600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Cholo — Car & Bike Rental",
   description: "Rent a car or bike near you, book by date and pay online.",
@@ -22,8 +35,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-gray-50 text-gray-900">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${hindSiliguri.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-paper text-gray-900">
         {/* TanStack Query for server data, and useAuth() for "who is logged in?" */}
         <Providers>
           {/* The Navbar reads the current URL (usePathname) to highlight the active link.
