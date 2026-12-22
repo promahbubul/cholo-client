@@ -37,7 +37,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${hindSiliguri.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-paper text-gray-900">
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla adds cz-shortcut-listen)
+          put their own attributes on <body> before React loads. This ignores attribute
+          differences on <body> itself only; mismatches inside the page are still reported. */}
+      <body className="flex min-h-full flex-col bg-paper text-gray-900" suppressHydrationWarning>
         {/* TanStack Query for server data, and useAuth() for "who is logged in?" */}
         <Providers>
           {/* The Navbar reads the current URL (usePathname) to highlight the active link.
