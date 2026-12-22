@@ -18,3 +18,12 @@ export function formatDate(ymd: string) {
 export function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+// "2026-12" → "Dec" (short) or "Dec 2026" (long), for chart labels
+export function formatMonth(ym: string, long = false) {
+  return new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", {
+    month: "short",
+    ...(long && { year: "numeric" }),
+    timeZone: "UTC",
+  });
+}

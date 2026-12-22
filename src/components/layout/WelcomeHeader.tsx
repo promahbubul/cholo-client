@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/context/AuthContext";
 
-// Temporary dashboard heading. The stats cards and charts come in the dashboard step.
+// The greeting at the top of every Overview page
 export function WelcomeHeader({ text }: { text: string }) {
   const { user } = useAuth();
   return (

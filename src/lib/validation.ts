@@ -39,8 +39,15 @@ export const bookingDatesSchema = z
     path: ["endDate"],
   });
 
+// Same rules as updateProfileSchema on the server (PATCH /api/users/me)
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(50, "Name must be 50 characters or less"),
+  photo: z.union([z.url("Photo must be a valid URL"), z.literal("")]),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;
 export type FieldErrors = Record<string, string[] | undefined>;
 
 // Turn a Zod error into { email: ["Enter a valid email"], ... } for the form

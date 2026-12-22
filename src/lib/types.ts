@@ -92,3 +92,52 @@ export type ApiResponse<T> = {
   data: T;
   meta?: PageMeta;
 };
+
+// ---- Admin and dashboard stats ----
+
+// A row in the admin's Users table
+export type AdminUser = {
+  _id: string;
+  name: string;
+  email: string;
+  photo: string;
+  role: Role;
+  isBlocked: boolean;
+  provider: "local" | "google";
+  createdAt: string;
+};
+
+export type StatusCounts = Record<BookingStatus, number>;
+// One bar of a chart: "2026-12" and the money of that month
+export type MonthlyTotal = { month: string; total: number };
+
+export type CustomerStats = {
+  totalBookings: number;
+  upcomingBookings: number;
+  totalSpent: number;
+  bookingsByStatus: StatusCounts;
+};
+
+export type OwnerStats = {
+  totalVehicles: number;
+  availableVehicles: number;
+  totalBookings: number;
+  pendingApprovals: number;
+  totalEarnings: number;
+  bookingsByStatus: StatusCounts;
+  monthlyEarnings: MonthlyTotal[];
+};
+
+export type AdminStats = {
+  totalUsers: number;
+  blockedUsers: number;
+  usersByRole: Record<Role, number>;
+  totalVehicles: number;
+  vehiclesByType: Record<VehicleType, number>;
+  totalBookings: number;
+  bookingsByStatus: StatusCounts;
+  totalRevenue: number;
+  successfulPayments: number;
+  refundsNeeded: number;
+  monthlyRevenue: MonthlyTotal[];
+};
