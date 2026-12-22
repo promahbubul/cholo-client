@@ -141,3 +141,14 @@ export type AdminStats = {
   refundsNeeded: number;
   monthlyRevenue: MonthlyTotal[];
 };
+
+// A message sent from the Contact page (admin only)
+export type ContactMessage = {
+  _id: string;
+  name: string;
+  email: string;
+  subject: "booking" | "payment" | "owner" | "other";
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+};

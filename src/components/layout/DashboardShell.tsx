@@ -27,6 +27,7 @@ const MENUS: Record<Role, MenuItem[]> = {
     { href: "/dashboard/admin/users", label: "Users" },
     { href: "/dashboard/admin/bookings", label: "Bookings" },
     { href: "/dashboard/admin/payments", label: "Payments" },
+    { href: "/dashboard/admin/messages", label: "Messages" },
     { href: "/dashboard/profile", label: "Profile" },
   ],
 };
