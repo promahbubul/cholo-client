@@ -6,9 +6,17 @@ import { isInRanges, monthGrid, todayInDhaka } from "@/lib/dates";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-// A month calendar that greys out past days and marks booked days.
-// The booked days come from GET /api/bookings/vehicle/:id/booked-dates.
-export function AvailabilityCalendar({ booked }: { booked: DateRange[] }) {
+type Selection = { start?: string; end?: string };
+
+type Props = {
+  booked: DateRange[]; // from GET /api/bookings/vehicle/:id/booked-dates
+  selection?: Selection; // the dates the customer picked
+  onPick?: (day: string) => void; // without it, the calendar is read-only
+};
+
+// A month calendar: past days greyed out, booked days crossed out,
+// and (when onPick is given) free days can be clicked to choose a date range.
+export function AvailabilityCalendar({ booked, selection = {}, onPick }: Props) {
   const today = todayInDhaka();
   const [year, month] = today.split("-").map(Number) as [number, number];
   // How many months ahead of the current month we are looking at
@@ -17,6 +25,10 @@ export function AvailabilityCalendar({ booked }: { booked: DateRange[] }) {
   const shown = new Date(Date.UTC(year, month - 1 + offset, 1));
   const cells = monthGrid(shown.getUTCFullYear(), shown.getUTCMonth());
   const title = shown.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+  const { start, end } = selection;
+  const isSelectedEdge = (day: string) => day === start || day === end;
+  const isBetween = (day: string) => !!start && !!end && day > start && day < end;
 
   return (
     <div className="select-none">
@@ -50,30 +62,41 @@ export function AvailabilityCalendar({ booked }: { booked: DateRange[] }) {
           if (!day) return <div key={`blank-${i}`} />;
           const isPast = day < today;
           const isBooked = !isPast && isInRanges(day, booked);
+          const canClick = !!onPick && !isPast && !isBooked;
+
+          let style = "text-gray-700";
+          if (isPast) style = "text-gray-300";
+          else if (isBooked) style = "bg-red-100 text-red-400 line-through";
+          else if (isSelectedEdge(day)) style = "bg-emerald-600 font-semibold text-white";
+          else if (isBetween(day)) style = "bg-emerald-100 text-emerald-800";
+          else if (day === today) style = "font-bold text-emerald-700 ring-1 ring-emerald-500";
+
           return (
-            <div
+            <button
               key={day}
+              type="button"
+              disabled={!canClick}
+              onClick={() => onPick?.(day)}
               title={isBooked ? "Booked" : undefined}
-              className={`rounded-lg py-1.5 ${
-                isPast
-                  ? "text-gray-300"
-                  : isBooked
-                    ? "bg-red-100 text-red-400 line-through"
-                    : day === today
-                      ? "font-bold text-emerald-700 ring-1 ring-emerald-500"
-                      : "text-gray-700"
-              }`}
+              aria-label={`${day}${isBooked ? ", booked" : ""}`}
+              aria-pressed={onPick ? isSelectedEdge(day) || isBetween(day) : undefined}
+              className={`rounded-lg py-1.5 ${style} ${canClick ? "cursor-pointer hover:ring-1 hover:ring-emerald-400" : "cursor-default"}`}
             >
               {Number(day.slice(8))}
-            </div>
+            </button>
           );
         })}
       </div>
 
-      <div className="mt-3 flex gap-4 text-xs text-gray-500">
+      <div className="mt-3 flex flex-wrap gap-4 text-xs text-gray-500">
         <span className="flex items-center gap-1">
           <span className="size-3 rounded bg-red-100" /> Booked
         </span>
+        {onPick && (
+          <span className="flex items-center gap-1">
+            <span className="size-3 rounded bg-emerald-600" /> Your dates
+          </span>
+        )}
         <span className="flex items-center gap-1">
           <span className="size-3 rounded ring-1 ring-emerald-500" /> Today
         </span>

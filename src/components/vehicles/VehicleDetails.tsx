@@ -8,7 +8,7 @@ import type { DateRange, Vehicle } from "@/lib/types";
 import { capitalize, formatDate, formatPrice } from "@/lib/format";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { PageLoader } from "@/components/ui/Spinner";
-import { AvailabilityCalendar } from "./AvailabilityCalendar";
+import { BookingPanel } from "@/components/bookings/BookingPanel";
 import { ImageGallery } from "./ImageGallery";
 
 export function VehicleDetails() {
@@ -95,26 +95,25 @@ export function VehicleDetails() {
         )}
       </div>
 
-      {/* Right column: price and availability. Stays in view while scrolling on desktop. */}
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+      {/* Right column: price, dates and booking. Stays in view while scrolling on desktop. */}
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p>
+          <p className="mb-4">
             <span className="text-2xl font-bold text-emerald-700">{formatPrice(v.pricePerDay)}</span>
             <span className="text-gray-500"> / day</span>
           </p>
           {!v.isAvailable && (
-            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
               The owner is not taking bookings for this vehicle right now.
             </p>
           )}
-        </div>
-
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-3 font-semibold">Availability</h2>
-          {bookedQuery.isError ? (
-            <p className="text-sm text-red-600">Could not load booked dates.</p>
+          {bookedQuery.isPending ? (
+            <PageLoader label="Loading availability..." />
+          ) : bookedQuery.isError ? (
+            // Without the booked dates we cannot show a safe calendar, so offer a retry
+            <ErrorState message="Could not load booked dates." onRetry={() => bookedQuery.refetch()} />
           ) : (
-            <AvailabilityCalendar booked={upcoming} />
+            <BookingPanel vehicle={v} booked={upcoming} />
           )}
           {upcoming.length > 0 && (
             <ul className="mt-4 flex flex-col gap-1 border-t border-gray-100 pt-3 text-sm text-gray-600">

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { countDays, todayInDhaka } from "./dates";
 
 // The same rules as the server (server/src/validations/auth.validation.ts).
 // Client validation is for a quick, friendly message. It is NOT security:
@@ -21,6 +22,21 @@ export const registerSchema = z
   .refine((d) => d.password === d.confirmPassword, {
     message: "Passwords do not match",
     path: ["confirmPassword"],
+  });
+
+// Booking dates, same rules as server/src/validations/booking.validation.ts
+export const MAX_BOOKING_DAYS = 30;
+
+export const bookingDatesSchema = z
+  .object({
+    startDate: z.iso.date("Pick a start date"),
+    endDate: z.iso.date("Pick an end date"),
+  })
+  .refine((d) => d.startDate >= todayInDhaka(), { message: "Start date cannot be in the past", path: ["startDate"] })
+  .refine((d) => d.endDate >= d.startDate, { message: "End date cannot be before the start date", path: ["endDate"] })
+  .refine((d) => countDays(d.startDate, d.endDate) <= MAX_BOOKING_DAYS, {
+    message: `You can book at most ${MAX_BOOKING_DAYS} days at a time`,
+    path: ["endDate"],
   });
 
 export type LoginInput = z.infer<typeof loginSchema>;

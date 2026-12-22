@@ -33,6 +33,48 @@ export type Vehicle = {
   createdAt: string;
 };
 
+export type BookingStatus = "pending" | "paid" | "approved" | "completed" | "cancelled";
+
+type PersonSummary = { _id: string; name: string; email: string; photo: string };
+
+export type Booking = {
+  _id: string;
+  // null when the vehicle was deleted later
+  vehicle: Pick<Vehicle, "_id" | "title" | "type" | "images" | "location"> | null;
+  customer: PersonSummary | string;
+  owner: PersonSummary | string;
+  startDate: string; // ISO date from the API, e.g. "2027-01-05T00:00:00.000Z"
+  endDate: string;
+  totalDays: number;
+  pricePerDay: number;
+  totalPrice: number;
+  status: BookingStatus;
+  createdAt: string;
+};
+
+export type PaymentStatus = "initiated" | "success" | "failed" | "cancelled";
+
+export type Payment = {
+  _id: string;
+  booking: {
+    _id: string;
+    startDate: string;
+    endDate: string;
+    totalDays: number;
+    status: BookingStatus;
+    vehicle: { _id: string; title: string } | null;
+  } | null;
+  customer: PersonSummary | string;
+  amount: number;
+  currency: string;
+  tranId: string;
+  status: PaymentStatus;
+  cardType?: string;
+  paidAt?: string;
+  note: string;
+  createdAt: string;
+};
+
 // Days a vehicle is taken, as "YYYY-MM-DD" (both days included)
 export type DateRange = { startDate: string; endDate: string };
 
