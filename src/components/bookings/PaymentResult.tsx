@@ -24,6 +24,9 @@ const REASONS: Record<string, string> = {
   booking_not_pending:
     "Your payment arrived, but this booking was no longer open. The amount will be refunded.",
   missing_data: "The payment gateway did not send the payment details.",
+  verify_error:
+    "We could not check your payment right now. If money was taken, your booking will be " +
+    "confirmed automatically in a few minutes. Please check My bookings.",
 };
 
 const CONTENT = {
