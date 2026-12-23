@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+
+  // Next.js checks in development that every page can be shown instantly on navigation.
+  // Our dashboard cannot: <RequireAuth> must ask the API "who is logged in?" before it
+  // shows anything, so the dashboard pages are never in the server HTML, and Next.js
+  // warns about every one of them. "manual-warning" checks only pages that opt in
+  // with `export const instant = true`, so this one deliberate choice stays quiet.
+  experimental: {
+    instantInsights: {
+      validationLevel: "manual-warning",
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {
