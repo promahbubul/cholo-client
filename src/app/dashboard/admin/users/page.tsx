@@ -110,7 +110,10 @@ export default function AdminUsersPage() {
 function UserRow({ user }: { user: AdminUser }) {
   const queryClient = useQueryClient();
   const { user: me } = useAuth();
-  const isMe = me?.id === user._id; // the server refuses this too; here we just hide the buttons
+  const isMe = me?.id === user._id;
+  // Nobody changes their own account or another admin's. The server refuses both;
+  // here we only disable the controls so nobody clicks a button that must fail.
+  const locked = isMe || user.role === "admin";
 
   const update = useMutation({
     mutationFn: (change: { role: Role } | { isBlocked: boolean }) =>
@@ -148,7 +151,7 @@ function UserRow({ user }: { user: AdminUser }) {
       <td className="px-4 py-3">
         <select
           value={user.role}
-          disabled={isMe || update.isPending}
+          disabled={locked || update.isPending}
           onChange={(e) => changeRole(e.target.value as Role)}
           aria-label={`Role of ${user.name}`}
           className={`${selectClass} py-1 capitalize disabled:opacity-60`}
@@ -169,7 +172,8 @@ function UserRow({ user }: { user: AdminUser }) {
         {update.isError && <p className="mt-1 text-xs text-red-600">{update.error.message}</p>}
       </td>
       <td className="px-4 py-3 text-right">
-        {!isMe && (
+        {!isMe && user.role === "admin" && <span className="text-xs text-gray-400">Admin, protected</span>}
+        {!locked && (
           <Button
             variant={user.isBlocked ? "secondary" : "danger"}
             className="px-3 py-1 text-sm"
