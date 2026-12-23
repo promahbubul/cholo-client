@@ -27,7 +27,10 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
       <div className="flex flex-col gap-0.5 px-0.5">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="truncate font-semibold text-ink">{vehicle.title}</h3>
-          <span className="shrink-0 text-sm text-gray-500">{vehicle.year}</span>
+          {/* Owners often write the year in the title ("Toyota Allion 2017"): do not say it twice */}
+          {!vehicle.title.includes(String(vehicle.year)) && (
+            <span className="shrink-0 text-sm text-gray-500">{vehicle.year}</span>
+          )}
         </div>
         <p className="text-sm text-gray-500">{vehicle.location}</p>
         <p className="text-sm text-gray-500">{specs.join(" · ")}</p>
