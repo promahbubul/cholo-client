@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
 import { loginSchema, fieldErrors, type FieldErrors } from "@/lib/validation";
@@ -22,6 +22,22 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Next.js (Cache Components) does not destroy this page when we navigate away: it hides
+  // it with React <Activity>, state included. After a successful login, `submitting` stays
+  // true on purpose (the spinner shows while the dashboard loads), so coming back here
+  // after logging out would show a spinning, disabled button and the old password.
+  // This cleanup runs when the page is hidden and starts the form fresh.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    return () => {
+      setSubmitting(false);
+      setErrors({});
+      setFormError("");
+      form?.reset(); // clears the typed email and password
+    };
+  }, []);
 
   const goNext = (u: User) => router.replace(redirectTo ?? dashboardPath(u.role));
 
@@ -64,7 +80,7 @@ export function LoginForm() {
   return (
     <div className="flex flex-col gap-5">
       {/* noValidate: we show our own messages instead of the browser's popups */}
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <Input label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
         <Input
           label="Password"

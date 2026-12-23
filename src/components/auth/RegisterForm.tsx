@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
 import { registerSchema, fieldErrors, type FieldErrors } from "@/lib/validation";
@@ -29,6 +29,22 @@ export function RegisterForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Next.js (Cache Components) does not destroy this page when we navigate away: it hides
+  // it with React <Activity>, state included. After a successful login, `submitting` stays
+  // true on purpose (the spinner shows while the dashboard loads), so coming back here
+  // after logging out would show a spinning, disabled button and the old password.
+  // This cleanup runs when the page is hidden and starts the form fresh.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    return () => {
+      setSubmitting(false);
+      setErrors({});
+      setFormError("");
+      form?.reset(); // clears the typed email and password
+    };
+  }, []);
 
   const goNext = (u: User) => router.replace(redirectTo ?? dashboardPath(u.role));
 
@@ -69,7 +85,7 @@ export function RegisterForm() {
 
   return (
     <div className="flex flex-col gap-5">
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium text-gray-700">How will you use Cholo?</legend>
           <div className="grid grid-cols-2 gap-3">
