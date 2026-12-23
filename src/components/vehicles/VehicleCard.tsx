@@ -3,27 +3,37 @@ import type { Vehicle } from "@/lib/types";
 import { capitalize, formatPrice } from "@/lib/format";
 import { VehicleImage } from "./VehicleImage";
 
+// A listing in the style of a rental marketplace: the photo carries the card, and the
+// details sit under it on the page background instead of inside a white box.
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+  // "2 seats" says nothing about a bike, so seats are only shown for cars
+  const specs = [
+    capitalize(vehicle.type),
+    vehicle.type === "car" ? `${vehicle.seats} seats` : null,
+    capitalize(vehicle.transmission),
+    capitalize(vehicle.fuelType),
+  ].filter(Boolean);
+
   return (
-    <Link
-      href={`/vehicles/${vehicle._id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-    >
-      <div className="relative aspect-4/3 bg-gray-100">
-        <VehicleImage src={vehicle.images[0]} alt={vehicle.title} className="size-full object-cover" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium">
-          {vehicle.type === "car" ? "🚗 Car" : "🏍️ Bike"}
-        </span>
+    <Link href={`/vehicles/${vehicle._id}`} className="group flex flex-col gap-3 rounded-xl outline-offset-4">
+      <div className="aspect-4/3 overflow-hidden rounded-xl bg-gray-100">
+        <VehicleImage
+          src={vehicle.images[0]}
+          alt={vehicle.title}
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-semibold group-hover:text-emerald-700">{vehicle.title}</h3>
-        <p className="text-sm text-gray-500">📍 {vehicle.location}</p>
-        <p className="text-xs text-gray-500">
-          {vehicle.seats} seats · {capitalize(vehicle.transmission)} · {capitalize(vehicle.fuelType)}
-        </p>
-        <p className="mt-auto pt-2">
-          <span className="text-lg font-bold text-emerald-700">{formatPrice(vehicle.pricePerDay)}</span>
-          <span className="text-sm text-gray-500"> / day</span>
+
+      <div className="flex flex-col gap-0.5 px-0.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="truncate font-semibold text-ink">{vehicle.title}</h3>
+          <span className="shrink-0 text-sm text-gray-500">{vehicle.year}</span>
+        </div>
+        <p className="text-sm text-gray-500">{vehicle.location}</p>
+        <p className="text-sm text-gray-500">{specs.join(" · ")}</p>
+        <p className="mt-1.5 text-ink">
+          <span className="font-semibold">{formatPrice(vehicle.pricePerDay)}</span>
+          <span className="text-gray-500"> per day</span>
         </p>
       </div>
     </Link>
@@ -33,14 +43,15 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 // Grey boxes in the shape of cards, shown while the list loads
 export function VehicleGridSkeleton({ count = 6, gridClass = "sm:grid-cols-2 lg:grid-cols-3" }: { count?: number; gridClass?: string }) {
   return (
-    <div className={`grid gap-5 ${gridClass}`} aria-busy="true" aria-label="Loading vehicles">
+    <div className={`grid gap-x-5 gap-y-8 ${gridClass}`} aria-busy="true" aria-label="Loading vehicles">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-200 bg-white">
-          <div className="aspect-4/3 bg-gray-200" />
-          <div className="flex flex-col gap-2 p-4">
+        <div key={i} className="flex animate-pulse flex-col gap-3">
+          <div className="aspect-4/3 rounded-xl bg-gray-200" />
+          <div className="flex flex-col gap-2 px-0.5">
             <div className="h-4 w-2/3 rounded bg-gray-200" />
             <div className="h-3 w-1/3 rounded bg-gray-200" />
-            <div className="h-5 w-1/4 rounded bg-gray-200" />
+            <div className="h-3 w-1/2 rounded bg-gray-200" />
+            <div className="h-4 w-1/4 rounded bg-gray-200" />
           </div>
         </div>
       ))}

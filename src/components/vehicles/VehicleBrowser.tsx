@@ -75,7 +75,7 @@ export function VehicleBrowser() {
             {isFetching && " · updating..."}
           </p>
           {/* Fade the old results a little while the new page loads */}
-          <div className={`grid gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${isFetching ? "opacity-60" : ""}`}>
+          <div className={`grid gap-x-5 gap-y-8 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${isFetching ? "opacity-60" : ""}`}>
             {data.data.map((v) => (
               <VehicleCard key={v._id} vehicle={v} />
             ))}

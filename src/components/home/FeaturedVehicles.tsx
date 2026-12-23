@@ -48,7 +48,7 @@ export function FeaturedVehicles() {
       ) : query.data.data.length === 0 ? (
         <EmptyState icon="🚘" title="Nothing listed yet" text="Check back soon, owners are adding vehicles." />
       ) : (
-        <div className={`grid gap-5 ${GRID}`}>
+        <div className={`grid gap-x-5 gap-y-8 ${GRID}`}>
           {query.data.data.map((v) => (
             <VehicleCard key={v._id} vehicle={v} />
           ))}
