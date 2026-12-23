@@ -65,6 +65,25 @@ export const contactSchema = z.object({
     .max(CONTACT_MESSAGE_MAX, `Message must be ${CONTACT_MESSAGE_MAX} characters or less`),
 });
 
+// Same rules as createWithdrawalSchema on the server (POST /api/withdrawals)
+const accountName = z.string().trim().min(2, "Enter the name on the account").max(60);
+const mobile = z.string().trim().regex(/^01[3-9]\d{8}$/, "Enter an 11-digit mobile number, e.g. 01712345678");
+
+export const withdrawSchema = z.discriminatedUnion(
+  "method",
+  [
+    z.object({ method: z.literal("bkash"), accountName, accountNumber: mobile }),
+    z.object({ method: z.literal("nagad"), accountName, accountNumber: mobile }),
+    z.object({
+      method: z.literal("bank"),
+      accountName,
+      bankName: z.string().trim().min(2, "Enter the bank name").max(80),
+      accountNumber: z.string().trim().regex(/^\d{6,20}$/, "Account number must be 6 to 20 digits"),
+    }),
+  ],
+  "Choose bKash, Nagad or bank"
+);
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;

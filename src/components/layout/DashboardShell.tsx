@@ -20,6 +20,7 @@ const MENUS: Record<Role, MenuItem[]> = {
     { href: "/dashboard/owner", label: "Overview" },
     { href: "/dashboard/owner/vehicles", label: "My vehicles" },
     { href: "/dashboard/owner/bookings", label: "Bookings" },
+    { href: "/dashboard/owner/earnings", label: "Earnings" },
     { href: "/dashboard/profile", label: "Profile" },
   ],
   admin: [

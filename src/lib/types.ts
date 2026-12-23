@@ -48,7 +48,12 @@ export type Booking = {
   totalDays: number;
   pricePerDay: number;
   totalPrice: number;
+  // The split saved when the booking was made (the rate never changes afterwards)
+  commissionPercent: number;
+  commissionAmount: number;
+  ownerEarning: number;
   status: BookingStatus;
+  completedAt?: string;
   createdAt: string;
 };
 
@@ -123,7 +128,9 @@ export type OwnerStats = {
   availableVehicles: number;
   totalBookings: number;
   pendingApprovals: number;
-  totalEarnings: number;
+  totalEarnings: number; // after commission, completed bookings only
+  availableBalance: number; // can be withdrawn now
+  upcomingEarnings: number; // paid or approved, not completed yet
   bookingsByStatus: StatusCounts;
   monthlyEarnings: MonthlyTotal[];
 };
@@ -140,6 +147,39 @@ export type AdminStats = {
   successfulPayments: number;
   refundsNeeded: number;
   monthlyRevenue: MonthlyTotal[];
+  commissionPercent: number;
+  totalCommission: number; // the company's own income
+  ownersPayable: number; // held for owners, not sent yet
+  pendingWithdrawals: { count: number; amount: number };
+};
+
+// ---- Owner earnings and withdrawals ----
+
+export type WithdrawMethod = "bkash" | "nagad" | "bank";
+export type WithdrawalStatus = "pending" | "completed" | "rejected";
+
+export type Withdrawal = {
+  _id: string;
+  owner: PersonSummary | string; // populated in lists
+  amount: number;
+  method: WithdrawMethod;
+  accountName: string;
+  accountNumber: string;
+  bankName?: string;
+  status: WithdrawalStatus;
+  adminNote: string;
+  processedAt?: string;
+  createdAt: string;
+};
+
+// GET /api/withdrawals/balance
+export type OwnerBalance = {
+  earned: number;
+  commissionPaid: number;
+  withdrawn: number;
+  pending: number;
+  available: number;
+  commissionPercent: number; // today's rate, for new bookings
 };
 
 // A message sent from the Contact page (admin only)

@@ -27,11 +27,19 @@ export default function OwnerDashboard() {
               hint={s.pendingApprovals > 0 ? "Paid bookings waiting for you" : "All caught up"}
               href="/dashboard/owner/bookings"
             />
-            <StatCard label="Total earnings" value={formatPrice(s.totalEarnings)} hint="Paid, approved and completed bookings" />
+            <StatCard
+              label="Earnings"
+              value={formatPrice(s.totalEarnings)}
+              hint={`After commission · ${formatPrice(s.availableBalance)} ready to withdraw`}
+              href="/dashboard/owner/earnings"
+            />
           </StatGrid>
           <div className="grid gap-4 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <Panel title="Earnings" subtitle="Last 6 months, by booking date">
+              <Panel
+                title="Earnings"
+                subtitle={`After commission, by the month a booking was completed. ${formatPrice(s.upcomingEarnings)} more on the way from paid bookings.`}
+              >
                 <MonthlyBarChart data={s.monthlyEarnings} label="Earnings" />
               </Panel>
             </div>

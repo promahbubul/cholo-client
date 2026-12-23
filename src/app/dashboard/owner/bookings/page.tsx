@@ -80,7 +80,12 @@ function OwnerBookingRow({ booking }: { booking: Booking }) {
   const changeStatus = useMutation({
     mutationFn: (status: "approved" | "completed" | "cancelled") =>
       api(`/bookings/${booking._id}/status`, { method: "PATCH", body: { status } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["owner-bookings"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["owner-bookings"] });
+      // "completed" adds this booking's money to the balance
+      queryClient.invalidateQueries({ queryKey: ["owner-balance"] });
+      queryClient.invalidateQueries({ queryKey: ["stats", "owner"] });
+    },
   });
   const busy = changeStatus.isPending ? changeStatus.variables : null;
 
@@ -94,6 +99,11 @@ function OwnerBookingRow({ booking }: { booking: Booking }) {
         <p className="text-sm text-gray-500">
           {formatDate(booking.startDate)} – {formatDate(booking.endDate)} · {booking.totalDays} day
           {booking.totalDays > 1 ? "s" : ""} · <span className="font-semibold text-gray-800">{formatPrice(booking.totalPrice)}</span>
+        </p>
+        {/* The split saved on this booking, so the owner sees exactly what they will get */}
+        <p className="text-sm text-gray-500">
+          You get <span className="font-semibold text-emerald-700">{formatPrice(booking.ownerEarning)}</span> after{" "}
+          {booking.commissionPercent}% commission ({formatPrice(booking.commissionAmount)})
         </p>
         {customer && (
           <p className="text-sm">
