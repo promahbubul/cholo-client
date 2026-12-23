@@ -63,7 +63,7 @@ export function VehicleDetails() {
         <ImageGallery images={v.images} alt={v.title} />
         <div>
           <h1 className="text-3xl font-bold">{v.title}</h1>
-          <p className="mt-1 text-gray-500">📍 {v.location}</p>
+          <p className="mt-1 text-gray-500">{v.location}</p>
         </div>
 
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">

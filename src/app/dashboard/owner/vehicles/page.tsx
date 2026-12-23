@@ -86,7 +86,7 @@ function VehicleRow({ vehicle }: { vehicle: Vehicle }) {
           </span>
         </div>
         <p className="text-sm text-gray-500">
-          📍 {vehicle.location} · {vehicle.type === "car" ? "Car" : "Bike"} · {vehicle.seats} seats
+          {vehicle.location} · {vehicle.type === "car" ? "Car" : "Bike"} · {vehicle.seats} seats
         </p>
         <p className="font-bold text-emerald-700">{formatPrice(vehicle.pricePerDay)} / day</p>
         {error && <p className="mt-1 text-sm text-red-600">{error.message}</p>}
