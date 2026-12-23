@@ -1,3 +1,4 @@
+import { todayInDhaka } from "./dates";
 import type { Booking } from "./types";
 
 // Must match PENDING_HOLD_MINUTES on the server (server/src/models/booking.model.ts).
@@ -26,4 +27,25 @@ export function displayStatus(booking: Pick<Booking, "status" | "createdAt">): D
 // "12:45 PM"
 export function formatTime(date: Date) {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+// ---- Cancelling a paid booking ----
+
+// Must match CUSTOMER_CANCEL_FEE_PERCENT on the server (server/src/services/refund.ts).
+// The server works out the real refund; this is only to tell the customer beforehand.
+export const CUSTOMER_CANCEL_FEE_PERCENT = 2;
+
+// A customer can cancel an unpaid booking, or a paid / approved one until the rental starts
+export function canCustomerCancel(booking: Pick<Booking, "status" | "createdAt" | "startDate">) {
+  if (booking.status === "pending") return canPay(booking);
+  if (booking.status === "paid" || booking.status === "approved") {
+    return booking.startDate.slice(0, 10) > todayInDhaka();
+  }
+  return false;
+}
+
+// What the customer gets back if they cancel a paid booking themselves
+export function customerRefundPreview(totalPrice: number) {
+  const charge = Math.round((totalPrice * CUSTOMER_CANCEL_FEE_PERCENT) / 100);
+  return { charge, refund: totalPrice - charge };
 }

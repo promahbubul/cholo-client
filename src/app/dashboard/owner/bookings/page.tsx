@@ -7,6 +7,7 @@ import { displayStatus } from "@/lib/booking";
 import { todayInDhaka } from "@/lib/dates";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Booking, BookingStatus } from "@/lib/types";
+import { RefundBadge } from "@/components/bookings/RefundBadge";
 import { StatusBadge } from "@/components/bookings/StatusBadge";
 import { StatusTabs } from "@/components/bookings/StatusTabs";
 import { Button } from "@/components/ui/Button";
@@ -95,6 +96,7 @@ function OwnerBookingRow({ booking }: { booking: Booking }) {
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold">{booking.vehicle?.title ?? "Vehicle removed"}</p>
           <StatusBadge status={displayStatus(booking)} />
+          {booking.refund && <RefundBadge status={booking.refund.status} />}
         </div>
         <p className="text-sm text-gray-500">
           {formatDate(booking.startDate)} – {formatDate(booking.endDate)} · {booking.totalDays} day
@@ -124,7 +126,7 @@ function OwnerBookingRow({ booking }: { booking: Booking }) {
               className="text-red-600"
               loading={busy === "cancelled"}
               disabled={!!busy}
-              onClick={() => confirm("Decline this paid booking? The customer will need a refund.") && changeStatus.mutate("cancelled")}
+              onClick={() => confirm("Decline this paid booking? The customer gets the full amount back automatically.") && changeStatus.mutate("cancelled")}
             >
               Decline
             </Button>

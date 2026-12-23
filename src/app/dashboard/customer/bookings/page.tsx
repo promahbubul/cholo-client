@@ -5,9 +5,18 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePayNow } from "@/hooks/usePayNow";
 import { api } from "@/lib/api";
-import { canPay, displayStatus, formatTime, holdEndsAt } from "@/lib/booking";
+import {
+  CUSTOMER_CANCEL_FEE_PERCENT,
+  canCustomerCancel,
+  canPay,
+  customerRefundPreview,
+  displayStatus,
+  formatTime,
+  holdEndsAt,
+} from "@/lib/booking";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Booking, BookingStatus } from "@/lib/types";
+import { RefundBadge } from "@/components/bookings/RefundBadge";
 import { StatusBadge } from "@/components/bookings/StatusBadge";
 import { StatusTabs } from "@/components/bookings/StatusTabs";
 import { Button } from "@/components/ui/Button";
@@ -82,12 +91,27 @@ function BookingRow({ booking }: { booking: Booking }) {
   const shown = displayStatus(booking);
 
   // After cancelling or deleting, refetch every list and stat that may have changed
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+    queryClient.invalidateQueries({ queryKey: ["my-payments"] });
+    queryClient.invalidateQueries({ queryKey: ["stats"] });
+  };
 
   const cancel = useMutation({
     mutationFn: () => api(`/bookings/${booking._id}/status`, { method: "PATCH", body: { status: "cancelled" } }),
     onSuccess: refresh,
   });
+
+  const isPaid = booking.status === "paid" || booking.status === "approved";
+  const askToCancel = () => {
+    if (!isPaid) return confirm("Cancel this booking? The dates will be released.");
+    const { charge, refund } = customerRefundPreview(booking.totalPrice);
+    return confirm(
+      `Cancel this booking?\n\n` +
+        `You paid ${formatPrice(booking.totalPrice)}. A ${CUSTOMER_CANCEL_FEE_PERCENT}% cancellation fee (${formatPrice(charge)}) is kept, ` +
+        `and ${formatPrice(refund)} goes back to your payment method automatically.`
+    );
+  };
   const remove = useMutation({
     mutationFn: () => api(`/bookings/${booking._id}`, { method: "DELETE" }),
     onSuccess: refresh,
@@ -110,6 +134,7 @@ function BookingRow({ booking }: { booking: Booking }) {
             <span className="font-semibold text-gray-400">Vehicle removed</span>
           )}
           <StatusBadge status={shown} />
+          {booking.refund && <RefundBadge status={booking.refund.status} />}
         </div>
         <p className="text-sm text-gray-500">
           {formatDate(booking.startDate)} – {formatDate(booking.endDate)} · {booking.totalDays} day
@@ -119,6 +144,7 @@ function BookingRow({ booking }: { booking: Booking }) {
         {canPay(booking) && (
           <p className="text-xs text-amber-700">Pay before {formatTime(holdEndsAt(booking))} or the dates are released.</p>
         )}
+        {booking.refund && <RefundNote refund={booking.refund} />}
         {error && <p className="text-sm text-red-600">{error.message}</p>}
       </div>
 
@@ -129,16 +155,13 @@ function BookingRow({ booking }: { booking: Booking }) {
             Pay now
           </Button>
         )}
-        {booking.status === "pending" && shown !== "expired" && (
-          <Button
-            variant="secondary"
-            loading={cancel.isPending}
-            onClick={() => confirm("Cancel this booking? The dates will be released.") && cancel.mutate()}
-          >
+        {canCustomerCancel(booking) && (
+          <Button variant="secondary" loading={cancel.isPending} onClick={() => askToCancel() && cancel.mutate()}>
             Cancel
           </Button>
         )}
-        {(shown === "expired" || booking.status === "cancelled") && (
+        {/* A paid booking stays in the history: it is the record of the payment and its refund */}
+        {(shown === "expired" || (booking.status === "cancelled" && !booking.refund)) && (
           <Button
             variant="secondary"
             loading={remove.isPending}
@@ -150,4 +173,15 @@ function BookingRow({ booking }: { booking: Booking }) {
       </div>
     </li>
   );
+}
+
+// One line under a cancelled paid booking: how much comes back, and where it is
+function RefundNote({ refund }: { refund: NonNullable<Booking["refund"]> }) {
+  const fee = refund.charge > 0 ? ` (${formatPrice(refund.charge)} cancellation fee kept)` : "";
+  const text = {
+    processing: `${formatPrice(refund.amount)} is on its way back to your payment method${fee}. It can take a few working days.`,
+    refunded: `${formatPrice(refund.amount)} was refunded to your payment method${fee}.`,
+    failed: `Your refund of ${formatPrice(refund.amount)} is delayed. Our team is retrying it, no action needed from you.`,
+  }[refund.status];
+  return <p className="text-xs text-gray-600">{text}</p>;
 }

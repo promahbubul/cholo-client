@@ -20,9 +20,9 @@ const REASONS: Record<string, string> = {
   validation_failed: "We could not verify this payment with SSLCommerz, so the booking was not confirmed.",
   dates_taken:
     "Your payment arrived, but someone else booked these dates while you were paying. " +
-    "Your booking was cancelled and the amount will be refunded.",
+    "Your booking was cancelled and the full amount is being refunded to your payment method automatically.",
   booking_not_pending:
-    "Your payment arrived, but this booking was no longer open. The amount will be refunded.",
+    "Your payment arrived, but this booking was no longer open. The full amount is being refunded to your payment method automatically.",
   missing_data: "The payment gateway did not send the payment details.",
   verify_error:
     "We could not check your payment right now. If money was taken, your booking will be " +

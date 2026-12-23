@@ -1,9 +1,17 @@
+import type { ReactNode } from "react";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Payment } from "@/lib/types";
+import { RefundBadge } from "./RefundBadge";
 import { StatusBadge } from "./StatusBadge";
 
-// Payment history. showCustomer adds a column for the admin, who sees everyone's payments.
-export function PaymentsTable({ payments, showCustomer = false }: { payments: Payment[]; showCustomer?: boolean }) {
+type Props = {
+  payments: Payment[];
+  showCustomer?: boolean; // the admin sees everyone's payments
+  refundActions?: (payment: Payment) => ReactNode; // admin buttons under a refund
+};
+
+// Payment history, with the refund of each payment if it had one
+export function PaymentsTable({ payments, showCustomer = false, refundActions }: Props) {
   return (
     // overflow-x-auto: on a phone the table scrolls sideways instead of breaking the layout
     <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
@@ -45,7 +53,18 @@ export function PaymentsTable({ payments, showCustomer = false }: { payments: Pa
               <td className="whitespace-nowrap px-4 py-3 font-semibold">{formatPrice(p.amount)}</td>
               <td className="px-4 py-3">
                 <StatusBadge status={p.status} />
-                {p.note && <p className="mt-1 max-w-48 text-xs text-amber-700">{p.note}</p>}
+                {p.note && <p className="mt-1 max-w-48 text-xs text-gray-500">{p.note}</p>}
+                {p.refundStatus && p.refundStatus !== "none" && (
+                  <div className="mt-2 flex max-w-56 flex-col items-start gap-1">
+                    <RefundBadge status={p.refundStatus} forAdmin={showCustomer} />
+                    <p className="text-xs text-gray-600">
+                      {formatPrice(p.refundAmount ?? 0)} back
+                      {!!p.refundCharge && ` · ${formatPrice(p.refundCharge)} fee kept`}
+                      {p.refundedAt && ` · ${formatDate(p.refundedAt)}`}
+                    </p>
+                    {refundActions?.(p)}
+                  </div>
+                )}
               </td>
               <td className="px-4 py-3 font-mono text-xs text-gray-500">
                 {p.tranId}

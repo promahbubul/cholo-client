@@ -55,6 +55,20 @@ export type Booking = {
   status: BookingStatus;
   completedAt?: string;
   createdAt: string;
+  // Only on a cancelled booking that had been paid
+  refund?: BookingRefund;
+};
+
+// "none": no refund. "processing": sent to SSLCommerz, on its way.
+// "refunded": the money is back. "failed": SSLCommerz refused it; the admin retries.
+export type RefundStatus = "none" | "processing" | "refunded" | "failed";
+
+export type BookingRefund = {
+  status: Exclude<RefundStatus, "none">;
+  paid: number; // what the customer paid
+  amount: number; // what goes back
+  charge: number; // what Cholo keeps (2% when the customer cancels)
+  refundedAt?: string;
 };
 
 export type PaymentStatus = "initiated" | "success" | "failed" | "cancelled";
@@ -77,6 +91,11 @@ export type Payment = {
   cardType?: string;
   paidAt?: string;
   note: string;
+  refundStatus?: RefundStatus; // missing on payments made before refunds existed
+  refundAmount?: number;
+  refundCharge?: number;
+  refundError?: string;
+  refundedAt?: string;
   createdAt: string;
 };
 
@@ -145,7 +164,9 @@ export type AdminStats = {
   bookingsByStatus: StatusCounts;
   totalRevenue: number;
   successfulPayments: number;
-  refundsNeeded: number;
+  totalRefunded: number; // money sent back to customers
+  refundCharges: number; // 2% fees kept when customers cancel
+  refunds: { processing: number; failed: number };
   monthlyRevenue: MonthlyTotal[];
   commissionPercent: number;
   totalCommission: number; // the company's own income

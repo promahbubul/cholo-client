@@ -30,7 +30,7 @@ const STATUSES = [
   { status: "paid", text: "Payment received. Now the owner needs to approve it." },
   { status: "approved", text: "The owner said yes. The trip is on." },
   { status: "completed", text: "The trip is over and the vehicle is back." },
-  { status: "cancelled", text: "Called off. If it was already paid, our team arranges the refund." },
+  { status: "cancelled", text: "Called off. If it was already paid, the money goes back to your payment method automatically." },
 ] as const;
 
 const FAQ = [
@@ -48,7 +48,7 @@ const FAQ = [
   },
   {
     q: "Can I cancel?",
-    a: "An unpaid booking you can cancel yourself, any time. For a paid booking, contact us or the owner: it can be cancelled by them or by our team, and the refund is arranged for you.",
+    a: "Yes. An unpaid booking you can cancel any time, free. A paid or approved booking you can cancel from My bookings until the day the rental starts: the money goes back to your payment method automatically, minus a 2% cancellation fee. If the owner declines your booking, or we cancel it, you get the full amount back.",
   },
   {
     q: "What do I need at pickup?",

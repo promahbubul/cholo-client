@@ -28,7 +28,7 @@ export default function AdminDashboard() {
             <StatCard
               label="Revenue"
               value={formatPrice(s.totalRevenue)}
-              hint={`${s.successfulPayments} successful payments`}
+              hint={`After refunds · ${s.successfulPayments} successful payments`}
               href="/dashboard/admin/payments"
             />
           </StatGrid>
@@ -53,18 +53,27 @@ export default function AdminDashboard() {
               hint={s.pendingWithdrawals.count > 0 ? `${formatPrice(s.pendingWithdrawals.amount)} requested` : "All paid"}
               href="/dashboard/admin/withdrawals"
             />
+            <StatCard
+              label="Refund fees"
+              value={formatPrice(s.refundCharges)}
+              hint={
+                `${formatPrice(s.totalRefunded)} refunded` +
+                (s.refunds.processing > 0 ? ` · ${s.refunds.processing} on the way` : "")
+              }
+              href="/dashboard/admin/payments"
+            />
           </StatGrid>
 
-          {s.refundsNeeded > 0 && (
+          {s.refunds.failed > 0 && (
             <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              ⚠️ {s.refundsNeeded} paid booking{s.refundsNeeded > 1 ? "s were" : " was"} cancelled and need
-              {s.refundsNeeded > 1 ? "" : "s"} a refund. See Payments.
+              {s.refunds.failed} refund{s.refunds.failed > 1 ? "s" : ""} could not start at SSLCommerz. Open Payments and
+              press Retry refund.
             </p>
           )}
 
           <div className="grid gap-4 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <Panel title="Revenue" subtitle="Successful payments, last 6 months">
+              <Panel title="Revenue" subtitle="Payments minus refunds, last 6 months">
                 <MonthlyBarChart data={s.monthlyRevenue} label="Revenue" />
               </Panel>
             </div>

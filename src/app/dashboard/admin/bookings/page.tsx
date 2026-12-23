@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { displayStatus } from "@/lib/booking";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Booking, BookingStatus } from "@/lib/types";
+import { RefundBadge } from "@/components/bookings/RefundBadge";
 import { StatusBadge } from "@/components/bookings/StatusBadge";
 import { StatusTabs } from "@/components/bookings/StatusTabs";
 import { Button } from "@/components/ui/Button";
@@ -88,7 +89,7 @@ function AdminBookingRow({ booking }: { booking: Booking }) {
 
   function handleCancel() {
     const paid = booking.status !== "pending";
-    if (confirm(`Cancel this booking?${paid ? " It is already paid, so the customer will need a refund." : ""}`)) cancel.mutate();
+    if (confirm(`Cancel this booking?${paid ? " It is already paid, so the full amount will be refunded to the customer automatically." : ""}`)) cancel.mutate();
   }
 
   return (
@@ -97,6 +98,7 @@ function AdminBookingRow({ booking }: { booking: Booking }) {
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold">{booking.vehicle?.title ?? "Vehicle removed"}</p>
           <StatusBadge status={displayStatus(booking)} />
+          {booking.refund && <RefundBadge status={booking.refund.status} forAdmin />}
         </div>
         <p className="text-sm text-gray-500">
           {formatDate(booking.startDate)} – {formatDate(booking.endDate)} · {booking.totalDays} day

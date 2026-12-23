@@ -1,11 +1,12 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import type { Payment, PaymentStatus } from "@/lib/types";
 import { PaymentsTable } from "@/components/bookings/PaymentsTable";
 import { StatusTabs } from "@/components/bookings/StatusTabs";
+import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { PageLoader } from "@/components/ui/Spinner";
 import { EmptyState, ErrorState } from "@/components/ui/States";
@@ -32,7 +33,7 @@ export default function AdminPaymentsPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold">All payments</h1>
-        <p className="text-sm text-gray-500">Every payment attempt through SSLCommerz. A note marks payments that need a refund.</p>
+        <p className="text-sm text-gray-500">Every payment attempt through SSLCommerz. Refunds of cancelled bookings are sent automatically; their status is checked when you open this page.</p>
       </div>
 
       <StatusTabs
@@ -52,10 +53,41 @@ export default function AdminPaymentsPage() {
         <EmptyState icon="💳" title="No payments" text="No payments with this status." />
       ) : (
         <div className={`flex flex-col gap-5 ${query.isFetching ? "opacity-60" : ""}`}>
-          <PaymentsTable payments={query.data.data} showCustomer />
+          <PaymentsTable payments={query.data.data} showCustomer refundActions={(p) => <RefundActions payment={p} />} />
           <Pagination meta={query.data.meta!} onChange={setPage} />
         </div>
       )}
     </div>
+  );
+}
+
+// "processing": ask SSLCommerz now instead of waiting. "failed": send it again.
+function RefundActions({ payment: p }: { payment: Payment }) {
+  const queryClient = useQueryClient();
+  const action = useMutation({
+    mutationFn: (kind: "check" | "retry") => api(`/payments/${p._id}/refund/${kind}`, { method: "POST" }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["stats", "admin"] }); // revenue drops once refunded
+    },
+  });
+
+  return (
+    <>
+      {p.refundStatus === "failed" && p.refundError && (
+        <p className="text-xs text-red-600">SSLCommerz said: {p.refundError}</p>
+      )}
+      {p.refundStatus === "processing" && (
+        <Button variant="secondary" className="px-2.5 py-1 text-xs" loading={action.isPending} onClick={() => action.mutate("check")}>
+          Check now
+        </Button>
+      )}
+      {p.refundStatus === "failed" && (
+        <Button className="px-2.5 py-1 text-xs" loading={action.isPending} onClick={() => action.mutate("retry")}>
+          Retry refund
+        </Button>
+      )}
+      {action.isError && <p className="text-xs text-red-600">{action.error.message}</p>}
+    </>
   );
 }
