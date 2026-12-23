@@ -33,6 +33,28 @@ export default function AdminDashboard() {
             />
           </StatGrid>
 
+          {/* Where the money stands: what Cholo earned, and what it holds for owners */}
+          <StatGrid>
+            <StatCard
+              label="Commission earned"
+              value={formatPrice(s.totalCommission)}
+              hint={`From completed bookings · ${s.commissionPercent}% on new bookings`}
+              href="/dashboard/admin/settings"
+            />
+            <StatCard
+              label="Owed to owners"
+              value={formatPrice(s.ownersPayable)}
+              hint="Earned after commission, not sent yet"
+            />
+            <StatCard
+              label="Withdrawals to pay"
+              value={s.pendingWithdrawals.count}
+              tone={s.pendingWithdrawals.count > 0 ? "warning" : "default"}
+              hint={s.pendingWithdrawals.count > 0 ? `${formatPrice(s.pendingWithdrawals.amount)} requested` : "All paid"}
+              href="/dashboard/admin/withdrawals"
+            />
+          </StatGrid>
+
           {s.refundsNeeded > 0 && (
             <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               ⚠️ {s.refundsNeeded} paid booking{s.refundsNeeded > 1 ? "s were" : " was"} cancelled and need
