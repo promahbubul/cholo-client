@@ -4,11 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { VehicleType } from "@/lib/types";
 
-const TYPES: { value: VehicleType | ""; label: string }[] = [
-  { value: "", label: "Any" },
-  { value: "car", label: "🚗 Car" },
-  { value: "bike", label: "🏍️ Bike" },
-];
+// Cities that have vehicles in the demo data. The server matches the city exactly
+// ("Dhaka", not "Dhak"), so suggesting real names saves an empty result page.
+const CITIES = ["Dhaka", "Chittagong", "Sylhet", "Cox's Bazar", "Rajshahi", "Khulna"];
 
 // The search box in the hero. It does not search by itself: it builds the same URL
 // the Vehicles page uses for its filters (/vehicles?type=car&location=Dhaka) and goes there.
@@ -26,37 +24,49 @@ export function HeroSearch() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-xl flex-col gap-2 rounded-3xl bg-white p-2 shadow-2xl shadow-black/30 sm:flex-row sm:items-center">
-      <div className="flex rounded-2xl bg-gray-100 p-1" role="radiogroup" aria-label="Vehicle type">
-        {TYPES.map((t) => (
-          <button
-            key={t.label}
-            type="button"
-            role="radio"
-            aria-checked={type === t.value}
-            onClick={() => setType(t.value)}
-            className={`flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition ${
-              type === t.value ? "bg-white text-ink shadow-sm" : "text-gray-500 hover:text-ink"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <label className="flex flex-1 items-center gap-2 px-3">
-        <span aria-hidden>📍</span>
-        <span className="sr-only">Location</span>
+    <form
+      onSubmit={handleSubmit}
+      className="grid w-full max-w-xl grid-cols-1 overflow-hidden rounded-xl bg-white text-ink shadow-lg shadow-black/20 sm:grid-cols-[10rem_1fr_auto]"
+    >
+      {/* Each field is a label + control stacked, like a booking form, not a pill row */}
+      <label className="flex flex-col gap-0.5 border-b border-gray-200 px-4 py-2.5 focus-within:bg-gray-50 sm:border-b-0 sm:border-r">
+        <span className="text-xs font-semibold text-gray-500">Vehicle</span>
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value as VehicleType | "")}
+          className="-ml-0.5 cursor-pointer bg-transparent font-medium outline-none"
+        >
+          <option value="">Car or bike</option>
+          <option value="car">Car</option>
+          <option value="bike">Bike</option>
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-0.5 px-4 py-2.5 focus-within:bg-gray-50">
+        <span className="text-xs font-semibold text-gray-500">Pick-up city</span>
         <input
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          placeholder="Where? e.g. Dhaka"
+          list="hero-cities"
+          placeholder="Anywhere"
           maxLength={50}
-          className="w-full bg-transparent py-2 text-ink outline-none placeholder:text-gray-400"
+          className="w-full bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-gray-400"
         />
+        <datalist id="hero-cities">
+          {CITIES.map((city) => (
+            <option key={city} value={city} />
+          ))}
+        </datalist>
       </label>
-      <button type="submit" className="rounded-2xl bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700">
-        Find a ride
-      </button>
+
+      <div className="p-2 sm:pl-0">
+        <button
+          type="submit"
+          className="h-full w-full rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+        >
+          Search
+        </button>
+      </div>
     </form>
   );
 }
