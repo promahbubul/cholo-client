@@ -54,7 +54,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api("/auth/logout", { method: "POST" }); // the server clears the cookie
-    setUserState(null);
+    // A full page load to the home page, not router.push:
+    // - setting user to null here would make <RequireAuth> on a dashboard page jump to
+    //   /login first, before we could send the user home
+    // - it wipes everything the last user left in this tab's memory: cached API data
+    //   (TanStack Query) and the dashboard pages Next.js keeps hidden for "back"
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the full reload is the point, see above
+    window.location.assign("/");
   }, []);
 
   return (

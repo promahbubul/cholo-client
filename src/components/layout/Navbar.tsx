@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { dashboardPath } from "@/lib/routes";
@@ -32,7 +32,6 @@ export function NavbarFallback() {
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
-  const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false); // mobile menu
 
@@ -40,9 +39,8 @@ export function Navbar() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   async function handleLogout() {
-    await logout();
     setOpen(false);
-    router.push("/");
+    await logout(); // logout() takes the user to the home page itself
   }
 
   return (
